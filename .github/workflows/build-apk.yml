@@ -1,0 +1,29 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Salam Compiler
+        run: |
+          gh release download v0.7.6 -R SalamLang/Salam -p "*linux-x86_64.tar.gz" -O salam.tar.gz
+          tar -xzf salam.tar.gz
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build Android APK
+        run: |
+          ./salam-linux-x86_64/salam build main.salam --platform=android -o out
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: salam-todo-app-apk
+          path: out/app.apk
